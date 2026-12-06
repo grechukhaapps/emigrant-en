@@ -464,6 +464,7 @@ async function finish(){
     (i === 0 ? "And there is a bit of " : "Plus a dash of ") + extra.name + " in you: " + extra.essence + ".");
   $("r-blend").textContent = blendLines.join("\n");
   show("result");
+  if (window.__hit) window.__hit("result", top[0].key);
   try {
     const canvas = await Promise.race([drawCard(arch, second, p1, p2),
       new Promise((_, rej) => setTimeout(() => rej(new Error("card timeout")), 8000))]);
@@ -496,6 +497,26 @@ $("btn-share").onclick = async () => {
     }
   }
 };
+</script>
+
+<script>
+(function(){
+  var HIT = "https://emigrant.grechukhaapps.workers.dev/hit";
+  var SITE = location.pathname.indexOf("emigrant-en") >= 0 ? "en" : "ua";
+  function send(event, arch){
+    try {
+      fetch(HIT, { method: "POST", headers: { "Content-Type": "text/plain" }, keepalive: true,
+        body: JSON.stringify({ site: SITE, event: event, ref: document.referrer || "", arch: arch || "" }) });
+    } catch (e) {}
+  }
+  window.__hit = send;
+  send("view");
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    var a = t && t.closest ? t.closest("a.ac-btn") : null;
+    if (a) send("appstore");
+  });
+})();
 </script>
 </body>
 </html>
